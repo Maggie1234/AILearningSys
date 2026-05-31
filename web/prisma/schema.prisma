@@ -1,0 +1,120 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Course {
+  id          String    @id @default(cuid())
+  title       String
+  description String?
+  topic       String
+  language    String    @default("en")
+  chapters    Chapter[]
+  chatSessions ChatSession[]
+  mindmaps    MindMap[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Chapter {
+  id       String   @id @default(cuid())
+  courseId  String
+  course   Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  title    String
+  order    Int
+  lessons  Lesson[]
+}
+
+model Lesson {
+  id        String   @id @default(cuid())
+  chapterId String
+  chapter   Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  title     String
+  content   String?  @db.Text
+  order     Int
+  duration  String?
+  quizzes   Quiz[]
+  mindmaps  MindMap[]
+}
+
+model LearningPath {
+  id          String    @id @default(cuid())
+  title       String
+  description String?
+  goal        String
+  subjects    Subject[]
+  createdAt   DateTime  @default(now())
+}
+
+model Subject {
+  id        String       @id @default(cuid())
+  pathId    String
+  path      LearningPath @relation(fields: [pathId], references: [id], onDelete: Cascade)
+  title     String
+  level     String
+  order     Int
+  topic     String
+}
+
+model ChatSession {
+  id        String        @id @default(cuid())
+  courseId   String?
+  course    Course?       @relation(fields: [courseId], references: [id])
+  context   String?       @db.Text
+  messages  ChatMessage[]
+  createdAt DateTime      @default(now())
+}
+
+model ChatMessage {
+  id        String      @id @default(cuid())
+  sessionId String
+  session   ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  role      String
+  content   String      @db.Text
+  model     String?
+  createdAt DateTime    @default(now())
+}
+
+model Quiz {
+  id        String         @id @default(cuid())
+  lessonId  String
+  lesson    Lesson         @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  title     String?
+  questions QuizQuestion[]
+  createdAt DateTime       @default(now())
+}
+
+model QuizQuestion {
+  id            String @id @default(cuid())
+  quizId        String
+  quiz          Quiz   @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  question      String
+  options       Json
+  correctAnswer Int
+  explanation   String?
+}
+
+model MindMap {
+  id        String   @id @default(cuid())
+  courseId   String?
+  course    Course?  @relation(fields: [courseId], references: [id])
+  lessonId  String?
+  lesson    Lesson?  @relation(fields: [lessonId], references: [id])
+  title     String?
+  data      Json
+  createdAt DateTime @default(now())
+}
+
+model Document {
+  id            String   @id @default(cuid())
+  filename      String
+  type          String
+  originalPath  String?
+  extractedText String?  @db.Text
+  summary       String?  @db.Text
+  createdAt     DateTime @default(now())
+}
